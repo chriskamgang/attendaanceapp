@@ -1,6 +1,7 @@
 import 'package:cnfaceattendance/model/isarmodel/usermodel.dart';
 import 'package:cnfaceattendance/repository/delete_face_id_repository.dart';
 import 'package:cnfaceattendance/repository/deleteuserrepository.dart';
+import 'package:cnfaceattendance/repository/faceidrepository.dart';
 import 'package:cnfaceattendance/repository/getuserrepository.dart';
 import 'package:cnfaceattendance/utils/alertbox.dart';
 import 'package:cnfaceattendance/view/employeeregisterscreen/editemployeescreen/editemployeescreen.dart';
@@ -15,6 +16,7 @@ class EmployeeRegisterController extends GetxController {
   final repositiory = GetUserRepositiory();
   final deleteUserrepository = DeleteUserRepository();
   final deleteFaceIDrepository = DeleteFaceIDRepository();
+  final faceIdRepository = FaceIdRepository();
   RxString image = ''.obs;
 
   final picker = ImagePicker();
@@ -94,6 +96,15 @@ class EmployeeRegisterController extends GetxController {
       deleteUserrepository.deleteAlluser();
       deleteFaceIDrepository.deleteAllFaceIds();
       repositiory.createAlluser(users);
+
+      // Télécharger et sauvegarder tous les Face IDs depuis le serveur
+      try {
+        final faceIds = await faceIdRepository.getAllFaceIdsFromApi();
+        await faceIdRepository.createAllFaceIds(faceIds);
+      } catch (e) {
+        // Continuer même si le téléchargement des face IDs échoue
+        print('Erreur lors du téléchargement des Face IDs: $e');
+      }
     } catch (e) {
       showAlert(e.toString());
     }

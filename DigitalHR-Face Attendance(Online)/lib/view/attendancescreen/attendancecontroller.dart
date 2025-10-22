@@ -23,12 +23,51 @@ class AttendanceController extends GetxController {
 
   var mode = 0;
 
+  // Cache pour Face IDs pré-décodés - OPTIMISATION MAJEURE
+  static List<Map<String, dynamic>>? _cachedFaceIds;
+  static DateTime? _cacheTimestamp;
+  static const Duration _cacheExpiration = Duration(minutes: 30);
+
   @override
   Future<void> onInit() async {
     mode = Get.arguments["mode"];
 
+    // Pré-initialiser MLService une seule fois - OPTIMISATION
+    await mlService.initialize();
+
+    // Pré-charger Face IDs en cache - OPTIMISATION
+    await _loadFaceIdsCache();
+
     await getImageFromCamera();
     super.onInit();
+  }
+
+  // Charger et mettre en cache les Face IDs - NOUVELLE MÉTHODE
+  Future<void> _loadFaceIdsCache() async {
+    try {
+      // Vérifier si le cache est valide
+      if (_cachedFaceIds != null &&
+          _cacheTimestamp != null &&
+          DateTime.now().difference(_cacheTimestamp!) < _cacheExpiration) {
+        return; // Cache encore valide
+      }
+
+      // Charger depuis la DB
+      var faceIds = await repository.getAllFaceIds();
+
+      // Pré-décoder tous les JSON - OPTIMISATION MAJEURE
+      _cachedFaceIds = faceIds.map((model) {
+        return {
+          'userId': model.userId,
+          'embedding': jsonDecode(model.faceId), // Pré-décodé!
+        };
+      }).toList();
+
+      _cacheTimestamp = DateTime.now();
+    } catch (e) {
+      print('Erreur chargement cache Face IDs: $e');
+      _cachedFaceIds = [];
+    }
   }
 
   Future<void> getImageFromCamera() async {
@@ -36,8 +75,8 @@ class AttendanceController extends GetxController {
       final value = await SelfieLiveness.detectLiveness(
         poweredBy: "",
         assetLogo: "",
-        compressQualityandroid: 20,
-        compressQualityiOS: 20,
+        compressQualityandroid: 60,  // Optimisé : 20→60 pour traitement plus rapide
+        compressQualityiOS: 60,       // Optimisé : 20→60 pour traitement plus rapide
       );
 
       if (value.isEmpty) {
@@ -56,10 +95,10 @@ class AttendanceController extends GetxController {
       final faceDetector = FaceDetector(
           options: FaceDetectorOptions(
         enableContours: false,
-        enableClassification: true,
-        enableLandmarks: true,
-        enableTracking: true,
-        minFaceSize: 0.1,
+        enableClassification: false,  // Désactivé pour vitesse (non utilisé)
+        enableLandmarks: false,       // Désactivé pour vitesse (non utilisé)
+        enableTracking: false,        // Désactivé pour vitesse (image statique)
+        minFaceSize: 0.15,            // Optimisé : 0.1→0.15 pour éviter fausses détections
         performanceMode: FaceDetectorMode.fast,
       ));
       List<Face> faces = await faceDetector.processImage(image);
@@ -116,21 +155,29 @@ class AttendanceController extends GetxController {
   void _searchResult(List predictedData, File imageFile) async {
     double currDist = 0.0;
 
-    //find the value for local database of isar and compare all the data
-    //to find the least scoring value to match the user
-    //final value = await isarController.isar.faceIds.where().findAll();
-    var faceIds = await repository.getAllFaceIds();
+    // OPTIMISÉ: Utiliser le cache pré-décodé au lieu de la base de données
+    var faceIds = _cachedFaceIds ?? [];
+
+    // Si le cache est vide, le recharger immédiatement
+    if (faceIds.isEmpty) {
+      await _loadFaceIdsCache();
+      faceIds = _cachedFaceIds ?? [];
+    }
 
     var currentDistance = 1.0;
     var userId = 0;
 
-    for (var model in faceIds) {
-      currDist = euclideanDistance(jsonDecode(model.faceId), predictedData);
+    // OPTIMISÉ: Plus besoin de jsonDecode, les embeddings sont pré-décodés!
+    for (var cached in faceIds) {
+      currDist = euclideanDistance(cached['embedding'], predictedData);
 
       if (currDist < 0.7) {
         if (currDist < currentDistance) {
           currentDistance = currDist;
-          userId = model.userId;
+          userId = cached['userId'];
+
+          // OPTIMISATION: Sortie anticipée si excellente correspondance trouvée
+          if (currDist < 0.5) break;
         }
       }
     }

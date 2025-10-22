@@ -32,4 +32,30 @@ class FaceIdRepository {
       rethrow;
     }
   }
+
+  Future<List<FaceIdModel>> getAllFaceIdsFromApi() async {
+    final token = await prefernces.getToken();
+    try {
+      var response = await dioClient.get(
+          getallFaceIdUrl, {}, {'Authorization': 'Bearer $token'});
+
+      final List<FaceIdModel> faceIds = [];
+      if (response.data != null && response.data['data'] != null) {
+        for (var item in response.data['data']) {
+          faceIds.add(FaceIdModel(item['user_id'], item['data']));
+        }
+      }
+      return faceIds;
+    } on DioException catch (e) {
+      throw exceptionHandler(e);
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<void> createAllFaceIds(List<FaceIdModel> faceIds) async {
+    for (var faceId in faceIds) {
+      faceIDdb.createFaceId(faceId);
+    }
+  }
 }
