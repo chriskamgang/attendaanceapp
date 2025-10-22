@@ -29,7 +29,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace "cm.iues.insam.digitalhr"
+    namespace "cm.iues.insam.attendance"
     compileSdk 36
     ndkVersion flutter.ndkVersion
 
@@ -47,7 +47,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "cm.iues.insam.digitalhr"
+        applicationId "cm.iues.insam.attendance"
         minSdkVersion flutter.minSdkVersion
         targetSdkVersion flutter.targetSdkVersion
         versionCode flutterVersionCode.toInteger()
