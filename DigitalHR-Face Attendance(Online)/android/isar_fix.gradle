@@ -1,0 +1,16 @@
+// Fix for isar_flutter_libs missing namespace
+// This script adds namespace to plugins that don't have one
+
+subprojects { project ->
+    if (project.name == 'isar_flutter_libs') {
+        project.afterEvaluate {
+            if (project.hasProperty('android')) {
+                project.android {
+                    if (namespace == null) {
+                        namespace 'dev.isar.isar_flutter_libs'
+                    }
+                }
+            }
+        }
+    }
+}

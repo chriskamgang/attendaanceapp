@@ -26,6 +26,9 @@ subprojects {
     project.evaluationDependsOn(':app')
 }
 
+// Apply fix for isar_flutter_libs namespace issue
+apply from: 'isar_fix.gradle'
+
 tasks.register("clean", Delete) {
     delete rootProject.buildDir
 }

@@ -8,7 +8,7 @@ const checkInImage='assets/images/checkin.png';
 const breakActive='assets/images/break_active.png';
 const breakInactive='assets/images/break_inactive.png';
 
-const isDemo = true;
+const isDemo = false;
 
 //color
 var appThemeColor= const Color(0xFF011754);
