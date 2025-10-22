@@ -26,6 +26,15 @@ subprojects {
     project.evaluationDependsOn(':app')
 }
 
+// Force all subprojects to use compileSdk 36 to avoid lStar attribute error
+subprojects {
+    pluginManager.withPlugin('com.android.library') {
+        android {
+            compileSdkVersion 36
+        }
+    }
+}
+
 // Apply fix for isar_flutter_libs namespace issue
 apply from: 'isar_fix.gradle'
 
