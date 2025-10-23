@@ -9,7 +9,10 @@
 # TensorFlow Lite
 -keep class org.tensorflow.lite.** { *; }
 -keep class org.tensorflow.lite.gpu.** { *; }
+-keep class org.tensorflow.lite.gpu.GpuDelegateFactory** { *; }
+-keep class org.tensorflow.lite.gpu.GpuDelegate** { *; }
 -dontwarn org.tensorflow.lite.**
+-dontwarn org.tensorflow.lite.gpu.**
 
 # Google ML Kit
 -keep class com.google.mlkit.** { *; }

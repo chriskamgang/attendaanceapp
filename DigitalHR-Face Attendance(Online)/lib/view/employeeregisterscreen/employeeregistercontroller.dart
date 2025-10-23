@@ -40,7 +40,8 @@ class EmployeeRegisterController extends GetxController {
 
   @override
   void onInit() {
-    getUserListFromApi();
+    // NE PAS appeler getUserListFromApi() ici car le token n'est pas encore disponible
+    // Cette méthode sera appelée manuellement depuis LoginController après la sauvegarde du token
     queryForAllUser();
     super.onInit();
   }
@@ -99,11 +100,36 @@ class EmployeeRegisterController extends GetxController {
 
       // Télécharger et sauvegarder tous les Face IDs depuis le serveur
       try {
+        print('========================================');
+        print('📥 DÉBUT: Téléchargement des Face IDs depuis l\'API');
         final faceIds = await faceIdRepository.getAllFaceIdsFromApi();
+        print('✅ Téléchargés: ${faceIds.length} Face IDs depuis le serveur');
+
+        // Afficher les détails de chaque Face ID téléchargé
+        for (int i = 0; i < faceIds.length; i++) {
+          print('  Face ID #${i + 1}:');
+          print('    → User ID: ${faceIds[i].userId} (type: ${faceIds[i].userId.runtimeType})');
+          print('    → Data length: ${faceIds[i].faceId.length} caractères');
+          print('    → Data preview: ${faceIds[i].faceId.substring(0, faceIds[i].faceId.length > 50 ? 50 : faceIds[i].faceId.length)}...');
+        }
+
+        print('💾 DÉBUT: Sauvegarde dans la base de données locale Isar');
         await faceIdRepository.createAllFaceIds(faceIds);
-      } catch (e) {
-        // Continuer même si le téléchargement des face IDs échoue
-        print('Erreur lors du téléchargement des Face IDs: $e');
+        print('✅ Sauvegarde terminée');
+
+        // Vérifier ce qui a été sauvegardé
+        final savedFaceIds = await faceIdRepository.getAllFaceIds();
+        print('✅ Vérification: ${savedFaceIds.length} Face IDs trouvés dans la base locale');
+
+        // Vérifier pour chaque utilisateur
+        for (var user in users) {
+          final userFaceCount = await repositiory.getAllFaceIdByUserId(user.userId);
+          print('  → User ID ${user.userId} (${user.name}): $userFaceCount Face IDs');
+        }
+        print('========================================');
+      } catch (e, stackTrace) {
+        print('❌ ERREUR lors du téléchargement des Face IDs: $e');
+        print('Stack trace: $stackTrace');
       }
     } catch (e) {
       showAlert(e.toString());

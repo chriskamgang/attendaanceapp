@@ -6,13 +6,13 @@ import 'package:isar/isar.dart';
 class FaceIdDb {
   final IsarController model = Get.find();
 
-  void createFaceId(FaceIdModel faceIdModel) async {
+  Future<void> createFaceId(FaceIdModel faceIdModel) async {
     await model.isar.writeTxn(() async {
       await model.isar.faceIdModels.put(faceIdModel);
     });
   }
-  void createAllFaceId(List<FaceIdModel>faceId)async{
-    await model.isar.writeTxn(()async {
+  Future<void> createAllFaceId(List<FaceIdModel>faceId) async {
+    await model.isar.writeTxn(() async {
       await model.isar.faceIdModels.putAll(faceId);
     });
   }

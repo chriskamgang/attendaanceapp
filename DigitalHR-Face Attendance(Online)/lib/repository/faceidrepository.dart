@@ -36,26 +36,45 @@ class FaceIdRepository {
   Future<List<FaceIdModel>> getAllFaceIdsFromApi() async {
     final token = await prefernces.getToken();
     try {
+      print('🌐 API: Requête vers $getallFaceIdUrl');
       var response = await dioClient.get(
           getallFaceIdUrl, {}, {'Authorization': 'Bearer $token'});
 
+      print('📦 API Response status: ${response.data?['status']}');
+      print('📦 API Response message: ${response.data?['message']}');
+
       final List<FaceIdModel> faceIds = [];
       if (response.data != null && response.data['data'] != null) {
-        for (var item in response.data['data']) {
+        print('📊 Nombre de Face IDs dans la réponse: ${response.data['data'].length}');
+
+        for (int i = 0; i < response.data['data'].length; i++) {
+          var item = response.data['data'][i];
+          print('  Parsing Face ID #${i + 1}:');
+          print('    → Raw user_id: ${item['user_id']} (type: ${item['user_id'].runtimeType})');
+          print('    → Raw data: ${item['data']?.substring(0, item['data']?.length > 50 ? 50 : item['data']?.length ?? 0)}...');
+
           faceIds.add(FaceIdModel(item['user_id'], item['data']));
         }
+        print('✅ Parsing terminé: ${faceIds.length} Face IDs créés');
+      } else {
+        print('⚠️ Aucune donnée dans la réponse API');
       }
       return faceIds;
     } on DioException catch (e) {
+      print('❌ DioException: ${e.message}');
       throw exceptionHandler(e);
-    } catch (e) {
+    } catch (e, stackTrace) {
+      print('❌ Exception inattendue: $e');
+      print('Stack trace: $stackTrace');
       rethrow;
     }
   }
 
   Future<void> createAllFaceIds(List<FaceIdModel> faceIds) async {
-    for (var faceId in faceIds) {
-      faceIDdb.createFaceId(faceId);
-    }
+    await faceIDdb.createAllFaceId(faceIds);
+  }
+
+  Future<List<FaceIdModel>> getAllFaceIds() async {
+    return await faceIDdb.getAllFaceId();
   }
 }

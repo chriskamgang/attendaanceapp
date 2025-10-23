@@ -35,7 +35,7 @@ class Preferences {
     return await datacount.read(companyImage) ?? '';
   }
 
-  void saveToken(String value) async {
+  Future<void> saveToken(String value) async {
     await datacount.write(token, value);
   }
 
@@ -47,7 +47,7 @@ class Preferences {
     return await datacount.read(token) ?? '';
   }
 
-  void saveAppPassword(String appPassword) async {
+  Future<void> saveAppPassword(String appPassword) async {
     await datacount.write(apppassword, appPassword);
   }
 

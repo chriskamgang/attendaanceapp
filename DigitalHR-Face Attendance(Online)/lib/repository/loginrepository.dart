@@ -12,9 +12,9 @@ class LoginRepository {
   final Preferences preferences = Preferences();
 
 
-  void saveLoginDetails(String token,String appPassword) {
-    preferences.saveToken(token);
-    preferences.saveAppPassword(appPassword);
+  Future<void> saveLoginDetails(String token,String appPassword) async {
+    await preferences.saveToken(token);
+    await preferences.saveAppPassword(appPassword);
   }
 
 

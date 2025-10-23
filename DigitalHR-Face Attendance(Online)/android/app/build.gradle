@@ -76,4 +76,7 @@ flutter {
     source '../..'
 }
 
-dependencies {}
+dependencies {
+    // Force Material Components version to resolve lStar attribute issue
+    implementation 'com.google.android.material:material:1.9.0'
+}

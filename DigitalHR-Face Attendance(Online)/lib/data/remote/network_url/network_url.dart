@@ -14,7 +14,10 @@ String get localurl {
   }
 }
 
-const baseurl = liveurl; // Backend de production
+// CONFIGURATION: Changer ici pour basculer entre local/prod
+// Production: const baseurl = liveurl;
+// Local test: final baseurl = localurl;
+final baseurl = localurl; // Backend LOCAL pour debug
 
 final loginurl = '$baseurl/api/1.0v/login';
 final logouturl = '$baseurl/api/1.0v/logout';
